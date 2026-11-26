@@ -1,0 +1,8 @@
+{
+  "name": "Single Mother",
+  "description": "منصة عملية وآمنة لدعم وتمكين الأمهات في تنظيم الحياة، الصحة النفسية، المجتمع، والفرص المهنية والمالية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

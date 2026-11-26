@@ -1,0 +1,533 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Core user preferences and non-PII account profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "language": { "type": "string", "enum": ["ar", "en"] },
+        "dailyEnergy": { "type": "string", "enum": ["low", "medium", "steady"] },
+        "shortcutModules": { "type": "array", "description": "Up to 4 user-selected home shortcuts" },
+        "bio": { "type": "string", "maxLength": 280 },
+        "avatarPreset": { "type": "string", "maxLength": 40 },
+        "avatarDataUrl": { "type": "string", "maxLength": 500000, "description": "Legacy optional avatar data URL" },
+        "monthlyBudget": { "type": "number" },
+        "consentAccepted": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["active", "restricted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "language", "consentAccepted", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "UserPrivatePreferences": {
+      "title": "UserPrivatePreferences",
+      "description": "Isolated PII and privacy/notification settings accessible only to the owner",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "notificationsEnabled": { "type": "boolean" },
+        "communityReminders": { "type": "boolean" },
+        "defaultAnonymousPosts": { "type": "boolean" },
+        "aiConsentAccepted": { "type": "boolean" },
+        "blockedUserIds": { "type": "array", "description": "Up to 100 blocked member IDs" },
+        "hiddenPostIds": { "type": "array", "description": "Up to 200 hidden anonymous post IDs" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "notificationsEnabled", "communityReminders", "defaultAnonymousPosts", "updatedAt"]
+    },
+    "StaffRole": {
+      "title": "StaffRole",
+      "description": "Granular RBAC role assignment managed strictly by Admins",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "moderator", "content_manager", "community_manager"] },
+        "assignedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "MoodEntry": {
+      "title": "MoodEntry",
+      "description": "Daily emotional check-in log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "emotion": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "intensity": { "type": "integer" },
+        "trigger": { "type": "string", "maxLength": 500 },
+        "needNow": { "type": "string", "maxLength": 500 },
+        "note": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "emotion", "intensity", "createdAt"]
+    },
+    "BrainDumpItem": {
+      "title": "BrainDumpItem",
+      "description": "Mental load triage item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "bucket": { "type": "string", "enum": ["today", "later", "help", "drop"] },
+        "convertedToTask": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "text", "bucket", "convertedToTask", "createdAt", "updatedAt"]
+    },
+    "CbtRecord": {
+      "title": "CbtRecord",
+      "description": "CBT Thought Court structured worksheet",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "painfulThought": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "evidenceFor": { "type": "string", "maxLength": 1000 },
+        "evidenceAgainst": { "type": "string", "maxLength": 1000 },
+        "distortion": { "type": "string", "maxLength": 120 },
+        "alternatives": { "type": "string", "maxLength": 1000 },
+        "balancedThought": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "outcome": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "painfulThought", "balancedThought", "createdAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Private personal diary and reflection entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["journal", "thoughts", "joy", "win", "notes", "goals"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "title", "content", "createdAt", "updatedAt"]
+    },
+    "PlannerTask": {
+      "title": "PlannerTask",
+      "description": "Daily, busy-day, or weekly planner item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "weekKey": { "type": "string", "maxLength": 20 },
+        "priority": { "type": "string", "enum": ["essential", "extra", "self", "normal"] },
+        "category": { "type": "string", "enum": ["home", "kids", "appointments", "personal"] },
+        "childId": { "type": "string", "maxLength": 128 },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "priority", "category", "completed", "createdAt", "updatedAt"]
+    },
+    "ChildProfile": {
+      "title": "ChildProfile",
+      "description": "Minimal non-sensitive child organizer profile",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "ageGroup": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nickname", "ageGroup", "createdAt", "updatedAt"]
+    },
+    "MealPlan": {
+      "title": "MealPlan",
+      "description": "Budget and energy-aware weekly meal and grocery list",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekKey": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "budgetTier": { "type": "string", "enum": ["tight", "moderate", "flexible"] },
+        "prepEffort": { "type": "string", "enum": ["minimal", "standard"] },
+        "meals": { "type": "array" },
+        "groceries": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "weekKey", "budgetTier", "prepEffort", "meals", "groceries", "createdAt", "updatedAt"]
+    },
+    "FinanceEntry": {
+      "title": "FinanceEntry",
+      "description": "User-entered income, expense, commitment, or savings goal",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["income", "expense", "saving_goal", "commitment"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "amount": { "type": "number" },
+        "targetAmount": { "type": "number" },
+        "entryDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "category", "title", "amount", "entryDate", "createdAt", "updatedAt"]
+    },
+    "BeyondItem": {
+      "title": "BeyondItem",
+      "description": "Personal identity, dreams, hobbies, skills, and achievements",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["dream", "goal", "hobby", "challenge", "skill", "win", "learning"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "kind", "title", "completed", "createdAt", "updatedAt"]
+    },
+    "CareerProject": {
+      "title": "CareerProject",
+      "description": "CV profile or micro-business plan",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["micro_business", "cv_profile"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "estimatedCost": { "type": "number" },
+        "firstStep": { "type": "string", "maxLength": 600 },
+        "marketingPlan": { "type": "string", "maxLength": 1000 },
+        "skills": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "kind", "title", "createdAt", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Moderated community discussion post",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorDisplayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isAnonymous": { "type": "boolean" },
+        "section": { "type": "string", "enum": ["vent", "been_there", "experience", "question", "small_wins", "learn_together", "weekly_activities"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "moderationStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "commentsCount": { "type": "integer" },
+        "supportCount": { "type": "integer" },
+        "lastCommentId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorDisplayName", "isAnonymous", "section", "title", "body", "moderationStatus", "commentsCount", "supportCount", "createdAt", "updatedAt"]
+    },
+    "CommunityComment": {
+      "title": "CommunityComment",
+      "description": "Reply to a community post",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorDisplayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isAnonymous": { "type": "boolean" },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "moderationStatus": { "type": "string", "enum": ["approved", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorDisplayName", "isAnonymous", "body", "moderationStatus", "createdAt"]
+    },
+    "CommunitySupport": {
+      "title": "CommunitySupport",
+      "description": "Single solidarity reaction per user per post",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "CommunityPostAuthor": {
+      "title": "CommunityPostAuthor",
+      "description": "Private owner-and-staff-only author identity mapping for anonymous community posts",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "createdAt"]
+    },
+    "CommunityCommentAuthor": {
+      "title": "CommunityCommentAuthor",
+      "description": "Private owner-and-staff-only author identity mapping for anonymous community comments",
+      "type": "object",
+      "properties": {
+        "commentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commentId", "postId", "authorId", "createdAt"]
+    },
+    "CommunityGroup": {
+      "title": "CommunityGroup",
+      "description": "Thematic group, online meetup, or weekly activity",
+      "type": "object",
+      "properties": {
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "descriptionAr": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "descriptionEn": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "type": { "type": "string", "enum": ["group", "meetup", "activity"] },
+        "scheduleText": { "type": "string", "maxLength": 160 },
+        "meetingUrl": { "type": "string", "maxLength": 400 },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleAr", "titleEn", "descriptionAr", "descriptionEn", "type", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "User report for unsafe posts, comments, or members",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["post", "comment", "member"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "postId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "resolutionNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "LibraryArticle": {
+      "title": "LibraryArticle",
+      "description": "Evidence-based psychoeducational article",
+      "type": "object",
+      "properties": {
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "summaryAr": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "summaryEn": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "bodyAr": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "sourceAttribution": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "isPublished": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleAr", "titleEn", "topic", "summaryAr", "summaryEn", "bodyAr", "bodyEn", "sourceAttribution", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "VerifiedJob": {
+      "title": "VerifiedJob",
+      "description": "Admin-verified employment opportunity",
+      "type": "object",
+      "properties": {
+        "organization": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "skillsRequired": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "requirements": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "sourceUrl": { "type": "string", "minLength": 8, "maxLength": 500 },
+        "verifiedDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "workType": { "type": "string", "enum": ["full_time", "part_time", "freelance", "flexible"] },
+        "remoteMode": { "type": "string", "enum": ["remote", "onsite", "hybrid"] },
+        "isPublished": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organization", "title", "description", "skillsRequired", "requirements", "sourceUrl", "verifiedDate", "workType", "remoteMode", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "LearningResource": {
+      "title": "LearningResource",
+      "description": "Curated learning course or skill track",
+      "type": "object",
+      "properties": {
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["digital", "career", "languages", "communication", "time", "financial"] },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "url": { "type": "string", "minLength": 8, "maxLength": 500 },
+        "isFree": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleAr", "titleEn", "category", "provider", "url", "isFree", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SafetyResource": {
+      "title": "SafetyResource",
+      "description": "Admin-managed verified crisis or mental health helpline",
+      "type": "object",
+      "properties": {
+        "country": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "organizationName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "contactInfo": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "descriptionAr": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "descriptionEn": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "isActive": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["country", "organizationName", "contactInfo", "descriptionAr", "descriptionEn", "isActive", "updatedBy", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Internal platform announcement",
+      "type": "object",
+      "properties": {
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "bodyAr": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleAr", "titleEn", "bodyAr", "bodyEn", "isActive", "createdBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and moderation audit trail",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["admin", "moderator", "content_manager", "community_manager"] },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["user", "staff_role", "post", "comment", "report", "safety_resource", "article", "job", "learning", "group", "announcement"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorRole", "action", "targetType", "targetId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile preferences and account status"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivatePreferences" },
+      "description": "Owner-isolated PII and notification preferences"
+    },
+    "/users/{userId}/moods/{moodId}": {
+      "schema": { "$ref": "#/entities/MoodEntry" },
+      "description": "Personal emotion tracking entries"
+    },
+    "/users/{userId}/brain_dumps/{dumpId}": {
+      "schema": { "$ref": "#/entities/BrainDumpItem" },
+      "description": "Mental load brain dump items"
+    },
+    "/users/{userId}/cbt_records/{recordId}": {
+      "schema": { "$ref": "#/entities/CbtRecord" },
+      "description": "Thought Court CBT records"
+    },
+    "/users/{userId}/journal_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Strictly private personal journal entries"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/PlannerTask" },
+      "description": "Daily, busy-day, and weekly organizer tasks"
+    },
+    "/users/{userId}/children/{childId}": {
+      "schema": { "$ref": "#/entities/ChildProfile" },
+      "description": "Minimal child profiles for organizing tasks"
+    },
+    "/users/{userId}/meal_plans/{planId}": {
+      "schema": { "$ref": "#/entities/MealPlan" },
+      "description": "Weekly budget-aware meal plans"
+    },
+    "/users/{userId}/finance_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/FinanceEntry" },
+      "description": "Personal income, expenses, and savings goals"
+    },
+    "/users/{userId}/beyond_items/{itemId}": {
+      "schema": { "$ref": "#/entities/BeyondItem" },
+      "description": "Personal dreams, goals, hobbies, and achievements"
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CareerProject" },
+      "description": "CV preparations and micro-business plans"
+    },
+    "/staff_roles/{userId}": {
+      "schema": { "$ref": "#/entities/StaffRole" },
+      "description": "RBAC staff role assignments"
+    },
+    "/community_posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Moderated community posts"
+    },
+    "/community_posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CommunityComment" },
+      "description": "Comments on community posts"
+    },
+    "/community_posts/{postId}/supports/{supportUserId}": {
+      "schema": { "$ref": "#/entities/CommunitySupport" },
+      "description": "One-per-user support reaction on a post"
+    },
+    "/community_post_authors/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPostAuthor" },
+      "description": "Private author mapping for anonymous posts"
+    },
+    "/community_comment_authors/{commentId}": {
+      "schema": { "$ref": "#/entities/CommunityCommentAuthor" },
+      "description": "Private author mapping for anonymous comments"
+    },
+    "/community_groups/{groupId}": {
+      "schema": { "$ref": "#/entities/CommunityGroup" },
+      "description": "Thematic groups, meetups, and weekly activities"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Community moderation reports"
+    },
+    "/library_articles/{articleId}": {
+      "schema": { "$ref": "#/entities/LibraryArticle" },
+      "description": "Curated psychoeducational articles"
+    },
+    "/verified_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/VerifiedJob" },
+      "description": "Admin-verified job listings"
+    },
+    "/learning_resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/LearningResource" },
+      "description": "Curated free learning tracks"
+    },
+    "/safety_resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/SafetyResource" },
+      "description": "Verified regional crisis and mental health resources"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Internal platform announcements"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin and moderation audit logs"
+    }
+  }
+}
